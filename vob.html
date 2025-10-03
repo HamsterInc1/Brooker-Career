@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Broker Career</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind Configuration for Inter font and custom colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary': '#059669', // Emerald for money and success
+                        'secondary': '#1f2937', // Dark gray for background
+                        'accent': '#fcd34d', // Amber for highlighting
+                        'broker-low': '#ef4444', // Red for risk
+                        'broker-high': '#3b82f6', // Blue for high success
+                        'debt-death': '#7f1d1d', // Dark red for financial death
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1f2937;
+            color: #f3f4f6;
+            padding-bottom: 3rem; /* Add space for the fixed footer */
+        }
+        .card {
+            background-color: #374151;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba{0, 0, 0, 0.05};
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+        }
+        .btn-primary {
+            background-color: #059669;
+            color: white;
+            transition: background-color 0.15s;
+        }
+        .btn-primary:hover {
+            background-color: #047857;
+        }
+        .btn-secondary {
+            background-color: #fcd34d;
+            color: #1f2937;
+            transition: background-color 0.15s;
+        }
+        .btn-secondary:hover {
+            background-color: #fbbf24;
+        }
+        .btn-danger {
+            background-color: #ef4444;
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+        .stock-row:nth-child(even) {
+            background-color: #4b5563;
+        }
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 250px;
+            background-color: #1f2937;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px 10px;
+            position: absolute;
+            z-index: 10;
+            bottom: 125%; /* Position above */
+            left: 50%;
+            margin-left: -125px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.75rem;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        /* --- GENERAL ANIMATIONS (For modals and splash) --- */
+        
+        @keyframes scale-up {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-content-animated {
+            animation: scale-up 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+        }
+        
+        /* --- SHAKE ANIMATION (DEATH ANIMATION) --- */
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+
+        .end-game-card.death {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+            border-color: #dc2626 !important; /* Dark red border */
+            box-shadow: 0 0 30px rgba(220, 38, 38, 0.8) !important;
+        }
+        
+        /* --- SPLASH SCREEN STYLES --- */
+        .splash-title {
+            /* New gradient: Green (#059669) to Red (#ef4444) */
+            background-image: linear-gradient(45deg, #059669, #ef4444);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 4rem; 
+        }
+        
+        @media (min-width: 768px) {
+            .splash-title {
+                font-size: 6rem;
+            }
+        }
+        
+        /* --- CONFETTI AND VICTORY --- */
+        .confetti-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1000;
+        }
+
+        .confetto {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            opacity: 0;
+            transform-origin: 50% 50%;
+            animation: caduta-confetti 4s ease-in-out infinite;
+        }
+        .confetto:nth-child(3n+1) { background-color: #fcd34d; left: 10%; animation-delay: 0s; } 
+        .confetto:nth-child(3n+2) { background-color: #059669; left: 50%; animation-delay: 0.5s; } 
+        .confetto:nth-child(3n+3) { background-color: #3b82f6; left: 90%; animation-delay: 1s; } 
+        .confetto:nth-child(7n) { left: 25%; animation-delay: 1.5s; }
+        .confetto:nth-child(11n) { left: 75%; animation-delay: 2s; }
+        .confetto:nth-child(13n) { left: 40%; animation-delay: 2.5s; }
+
+        @keyframes caduta-confetti {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0.5; }
+        }
+        
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.8) translateY(-20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .end-screen-visible .end-game-card {
+            animation: fadeInScale 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both; 
+        }
+
+        .title-milionaire {
+            background-image: linear-gradient(45deg, #fde047, #f59e0b, #ef4444);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 4rem; 
+        }
+        
+        @media (min-width: 768px) {
+            .title-milionaire {
+                font-size: 5rem;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    
+    <!-- 1. INITIAL SPLASH SCREEN (Main Menu) -->
+    <div id="splash-screen" class="min-h-screen flex flex-col items-center justify-center bg-secondary p-4 text-white text-center">
+        <h1 class="splash-title font-black uppercase mb-4 tracking-tighter">
+            Broker Career
+        </h1>
+        <p class="text-2xl font-semibold mb-10 text-gray-300">
+            Investment and Author Career Simulator
+        </p>
+
+        <div class="space-y-4 w-full max-w-sm">
+            <button onclick="showModeSelection()" class="w-full py-4 rounded-xl btn-primary font-extrabold text-2xl shadow-xl hover:shadow-primary/50 transition duration-300">
+                START GAME
+            </button>
+            <button onclick="toggleSettings(true)" class="w-full py-3 rounded-xl bg-gray-600 hover:bg-gray-700 text-white font-semibold text-lg shadow-md transition duration-300">
+                Settings
+            </button>
+        </div>
+        
+        <p id="splash-info-text" class="mt-8 text-sm text-gray-500">
+             (See Settings for initial details)
+        </p>
+    </div>
+
+    <!-- 1.5. MODE SELECTION SCREEN (MODIFIED LAYOUT FOR CENTERING) -->
+    <div id="mode-selection-screen" class="min-h-screen hidden flex-col items-center justify-center bg-secondary p-4 text-white text-center">
+        <h2 class="text-4xl font-bold text-primary mb-8">Select Game Mode</h2>
+        
+        <!-- Centering Container -->
+        <div class="flex flex-col items-center w-full">
+            <div class="space-y-6 w-full max-w-lg">
+                
+                <!-- Story Mode Card -->
+                <div class="card p-6 rounded-xl hover:ring-4 hover:ring-primary/50 cursor-pointer transition duration-200" onclick="selectGameMode('story')">
+                    <h3 class="text-3xl font-extrabold mb-2">Story Mode <span class="text-primary">(30 Days)</span></h3>
+                    <p class="text-gray-400 mb-3">A time-limited challenge where you race against the clock. Loans from dangerous contacts are available, but be careful of the deadline!</p>
+                    <button class="w-full py-3 rounded-lg btn-primary font-bold">Play Story Mode</button>
+                </div>
+                
+                <!-- Endless Mode Card -->
+                <div class="card p-6 rounded-xl hover:ring-4 hover:ring-accent/50 cursor-pointer transition duration-200" onclick="selectGameMode('endless')">
+                    <h3 class="text-3xl font-extrabold mb-2">Endless Mode <span class="text-accent">(1000 Days)</span></h3>
+                    <p class="text-gray-400 mb-3">Long-term, low-pressure game mode. Dangerous contacts loans are **disabled**. Focus on stable growth and book writing to reach your goal!</p>
+                    <button class="w-full py-3 rounded-lg btn-secondary font-bold">Play Endless Mode</button>
+                </div>
+            </div>
+            
+            <button onclick="showSplashScreen()" class="mt-8 text-gray-400 hover:text-white transition">
+                &larr; Back to Main Menu
+            </button>
+        </div>
+        
+    </div>
+
+    <!-- 2. SETTINGS MODAL -->
+    <div id="settings-modal" class="fixed inset-0 bg-black bg-opacity-70 hidden flex items-center justify-center z-50">
+        <div class="bg-gray-700 p-6 rounded-xl w-full max-w-md shadow-2xl modal-content-animated">
+            <h3 class="text-3xl font-bold text-primary mb-6 text-center">Initial Settings</h3>
+            
+            <form id="settingsForm">
+                <!-- Starting Cash Choice -->
+                <div class="mb-6">
+                    <p class="text-lg font-semibold mb-3 text-accent">Starting Cash</p>
+                    <div class="flex justify-between space-x-2">
+                        <label class="flex-1 card p-3 rounded-xl cursor-pointer has-[:checked]:bg-primary has-[:checked]:text-white transition duration-200">
+                            <input type="radio" name="startingCash" value="easy" class="hidden">
+                            <span class="block text-lg font-bold">Easy</span>
+                            <span class="text-sm block">$100,000</span>
+                        </label>
+                        <label class="flex-1 card p-3 rounded-xl cursor-pointer has-[:checked]:bg-primary has-[:checked]:text-white transition duration-200">
+                            <input type="radio" name="startingCash" value="normal" checked class="hidden">
+                            <span class="block text-lg font-bold">Normal</span>
+                            <span class="text-sm block">$50,000</span>
+                        </label>
+                        <label class="flex-1 card p-3 rounded-xl cursor-pointer has-[:checked]:bg-primary has-[:checked]:text-white transition duration-200">
+                            <input type="radio" name="startingCash" value="hard" class="hidden">
+                            <span class="block text-lg font-bold">Hard</span>
+                            <span class="text-sm block">$25,000</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Winning Goal Choice -->
+                <div class="mb-6">
+                    <p class="text-lg font-semibold mb-3 text-accent">Winning Goal</p>
+                    <div class="flex justify-between space-x-2">
+                        <label class="flex-1 card p-3 rounded-xl cursor-pointer has-[:checked]:bg-primary has-[:checked]:text-white transition duration-200">
+                            <input type="radio" name="winningGoal" value="millionaire" checked class="hidden">
+                            <span class="block text-lg font-bold">Millionaire</span>
+                            <span class="text-sm block">$1,000,000</span>
+                        </label>
+                        <label class="flex-1 card p-3 rounded-xl cursor-pointer has-[:checked]:bg-primary has-[:checked]:text-white transition duration-200">
+                            <input type="radio" name="winningGoal" value="highroller" class="hidden">
+                            <span class="block text-lg font-bold">High Roller</span>
+                            <span class="text-sm block">$5,000,000</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <p class="text-xs text-gray-400 mb-4">Note: The selected winning goal will determine the end of the game.</p>
+                
+            </form>
+
+            <div class="flex justify-end space-x-2">
+                <button onclick="applySettings()" class="py-3 px-6 rounded-lg btn-primary font-bold">Save and Close</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 3. MAIN GAME CONTAINER (Initially Hidden) -->
+    <div id="game-container" class="hidden p-4 md:p-8 min-h-screen">
+        <div class="max-w-4xl mx-auto">
+            <header class="text-center mb-8">
+                <h1 class="text-4xl md:text-5xl font-extrabold text-primary mb-2">Broker Career</h1>
+                <p id="gameModeTitle" class="text-xl text-gray-400">Invest, write, and become a millionaire!</p>
+            </header>
+
+            <!-- Financial Summary Section -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div id="cashDisplayCard" class="card p-4 rounded-xl text-center">
+                    <p class="text-sm uppercase font-semibold text-primary">Available Cash</p>
+                    <p id="cashDisplay" class="text-3xl font-bold mt-1">$50,000.00</p>
+                </div>
+                <div id="portfolioValueCard" class="card p-4 rounded-xl text-center">
+                    <p class="text-sm uppercase font-semibold text-accent">Stock Portfolio Value</p>
+                    <p id="portfolioValueDisplay" class="text-3xl font-bold mt-1">$0.00</p>
+                </div>
+                <div id="gameDayDisplayCard" class="card p-4 rounded-xl text-center">
+                    <p class="text-sm uppercase font-semibold text-gray-400">Game Day</p>
+                    <p id="gameDayDisplay" class="text-3xl font-bold mt-1">1 / 30</p>
+                </div>
+            </div>
+
+            <!-- Main Layout: Stocks, Books, and Controls -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- Column 1: Stock Market (Takes 2 columns) -->
+                <div class="lg:col-span-2 space-y-8">
+                    
+                    <!-- Stock Market -->
+                    <div>
+                        <h2 class="text-2xl font-bold mb-4 text-primary">Stock Market</h2>
+                        <div class="card p-6 rounded-xl">
+                            <!-- NEWS/BROKER FEED -->
+                            <div id="newsFeed" class="mb-4 p-3 bg-gray-600 rounded-lg border-l-4 border-accent">
+                                <p class="font-semibold text-accent">Daily News / Broker Tip:</p>
+                                <p id="currentNewsText" class="text-sm text-gray-300">No major news today. Stocks fluctuate randomly.</p>
+                            </div>
+
+                            <div id="stockList" class="space-y-2">
+                                <!-- Stock rows will be populated here by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column 2: Brokers, Book Writing & Controls -->
+                <div class="lg:col-span-1 space-y-8">
+                    
+                    <!-- Financial Brokers Section -->
+                    <div>
+                        <h2 class="text-2xl font-bold mb-4 text-primary">Financial Brokers</h2>
+                        <div id="brokerSection" class="card p-4 rounded-xl space-y-3">
+                            <p id="brokerLimit" class="text-xs text-red-300 font-semibold p-1 mb-2 bg-gray-600 rounded-lg text-center">
+                                Total Tips Remaining: 5
+                            </p>
+                            <p id="brokerAdvice" class="text-sm text-gray-300 p-2 bg-gray-600 rounded-lg border-l-4 border-broker-low">
+                                You haven't requested a tip yet today.
+                            </p>
+                            <!-- 1-Star Broker -->
+                            <div class="flex items-center justify-between p-2 bg-gray-600 rounded-lg">
+                                <span class="font-semibold text-broker-low">★ (30% Success)</span>
+                                <button id="brokerBtn1" onclick="hireBroker(1)" class="py-1 px-3 rounded-lg bg-broker-low hover:bg-red-700 text-white text-sm font-semibold" disabled>
+                                    Ask ($1,000)
+                                </button>
+                            </div>
+                            <!-- 3-Star Broker -->
+                            <div class="flex items-center justify-between p-2 bg-gray-600 rounded-lg">
+                                <span class="font-semibold text-accent">★★★ (50% Success)</span>
+                                <button id="brokerBtn3" onclick="hireBroker(3)" class="py-1 px-3 rounded-lg bg-accent hover:bg-amber-500 text-gray-900 text-sm font-semibold" disabled>
+                                    Ask ($5,000)
+                                </button>
+                            </div>
+                            <!-- 5-Star Broker -->
+                            <div class="flex items-center justify-between p-2 bg-gray-600 rounded-lg">
+                                <span class="font-semibold text-broker-high">★★★★★ (70% Success)</span>
+                                <button id="brokerBtn5" onclick="hireBroker(5)" class="py-1 px-3 rounded-lg bg-broker-high hover:bg-blue-700 text-white text-sm font-semibold" disabled>
+                                    Ask ($15,000)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- Book Writing Section -->
+                    <div>
+                        <h2 class="text-2xl font-bold mb-4 text-primary">Author Career</h2>
+                        <div class="card p-6 rounded-xl space-y-3">
+                            <p class="text-lg font-semibold">Books Completed: <span id="booksCompleted" class="text-accent">0</span></p>
+                            <p class="text-sm text-gray-400">Each finished book costs you **$500** to write, and you have a **50% chance** to earn **$75,000**.</p>
+                            
+
+                            <div class="w-full h-3 bg-gray-600 rounded-full overflow-hidden mt-4">
+                                <div id="bookProgressBar" class="h-full bg-primary transition-all duration-300 ease-in-out" style="width: 0%;"></div>
+                            </div>
+                            <p class="text-sm text-gray-400">Book Progress: <span id="bookProgressText">Day 0 / 20</span></p>
+                            
+                            <button id="writeBookBtn" onclick="writeBook()" class="w-full py-3 rounded-lg btn-primary font-bold mt-4">
+                                <span>Write Today ($500 cost)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Controls Section -->
+                    <div>
+                        <h2 class="text-2xl font-bold mb-4 text-primary">Game Controls</h2>
+                        <div class="card p-6 rounded-xl">
+                            
+                            <!-- Bank Loan Section (Safe) -->
+                            <div class="mb-4 pt-2 border-t border-gray-600">
+                                <p class="text-sm text-gray-400 font-semibold mb-2">Bank Loan ($20,000)</p>
+                                <button id="loanBtn" onclick="requestLoan()" class="w-full py-3 rounded-lg bg-gray-500 hover:bg-gray-600 text-white font-bold" disabled>
+                                    Request Loan
+                                </button>
+                                <p id="loanEligibilityText" class="text-xs text-red-400 mt-1 text-center">You must be in debt to request a loan (50% chance of success).</p>
+                            </div>
+
+                            <!-- Dangerous Loan Section -->
+                            <div id="dangerousLoanContainer" class="mb-4 pt-4 border-t border-gray-600">
+                                <p class="text-sm text-red-500 font-bold mb-2">Dangerous Contacts Loan</p>
+                                <p id="dangerousLoanStatus" class="text-xs text-gray-400 mb-2">
+                                    No active loan.
+                                </p>
+                                <button id="dangerousLoanBtn" onclick="requestDangerousLoan()" class="w-full py-3 rounded-lg bg-red-700 hover:bg-red-800 text-white font-bold" disabled>
+                                    Request $50,000 (Repay $60,000 in 10 days)
+                                </button>
+                                <button id="dangerousRepayBtn" onclick="repayDangerousLoan()" class="w-full py-3 rounded-lg bg-green-700 hover:bg-green-800 text-white font-bold mt-2 hidden" disabled>
+                                    Repay $60,000 (Today)
+                                </button>
+                            </div>
+                            
+                            <!-- Day and Reset Controls -->
+                            <p class="text-sm text-red-400 font-semibold mb-3 border-t border-b border-gray-600 py-2 mt-4">
+                                WARNING: Every day *from Day 2 onwards* costs $500 in living expenses! (Negative balance is allowed).
+                            </p>
+                            <button id="advanceDayBtn" onclick="advanceDay()" class="w-full py-3 rounded-lg btn-secondary font-bold text-lg mb-3">
+                                Advance to Next Day
+                            </button>
+                            <button onclick="resetGame(false, true)" class="w-full py-2 rounded-lg btn-danger text-sm">
+                                Restart Game / Change Mode
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Game Log -->
+            <div class="mt-8">
+                <h2 class="text-2xl font-bold mb-4 text-primary">Event Log</h2>
+                <div id="gameLog" class="card p-4 rounded-xl h-48 overflow-y-auto text-sm space-y-1 bg-gray-700">
+                    <!-- Log populated by JS -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Transaction Modal (For Buy/Sell Stocks) -->
+    <div id="transactionModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center hidden z-50">
+        <div class="bg-gray-700 p-6 rounded-xl w-96 max-w-full shadow-2xl modal-content-animated">
+            <h3 id="modalTitle" class="text-2xl font-bold text-accent mb-4"></h3>
+            <p id="modalStockPrice" class="text-lg mb-3"></p>
+
+            <input type="number" id="quantityInput" placeholder="Quantity" min="1" class="w-full p-3 rounded-lg bg-gray-600 border border-gray-500 text-white focus:ring-primary focus:border-primary mb-4" oninput="updateTotalCost()">
+            
+            <p id="modalTotalCost" class="text-lg text-gray-300 mb-4 font-semibold"></p>
+            <p id="modalNote" class="text-xs text-red-300 mb-4 font-semibold hidden"></p>
+
+            <div class="flex justify-between space-x-2">
+                <button id="confirmBtn" onclick="confirmTransaction()" class="flex-1 py-3 rounded-lg btn-primary font-bold">Confirm</button>
+                <button onclick="closeModal('transactionModal')" class="flex-1 py-3 rounded-lg bg-gray-500 text-white font-bold hover:bg-gray-600">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal: Book Writing Result -->
+    <div id="bookResultModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center hidden z-50">
+        <div id="bookResultContent" class="p-8 rounded-xl w-96 max-w-full shadow-2xl text-center modal-content-animated">
+            <div id="bookResultIcon" class="text-7xl mb-4 success-icon"></div>
+            <h3 id="bookResultTitle" class="text-3xl font-extrabold mb-2"></h3>
+            <p id="bookResultText" class="text-lg mb-6 text-gray-200"></p>
+            
+            <button onclick="closeModal('bookResultModal')" class="py-3 px-8 rounded-lg btn-primary font-bold">
+                Continue Investing
+            </button>
+        </div>
+    </div>
+    
+    <!-- MODAL: End Game Animation -->
+    <div id="end-game-modal" 
+         class="fixed inset-0 bg-gray-900 bg-opacity-90 flex items-center justify-center transition-opacity duration-300 opacity-0 pointer-events-none z-50">
+        
+        <!-- Confetti Container (only for Millionaire Victory) -->
+        <div id="confetti-zone" class="confetti-container">
+            <!-- Confetti will be added here via JS -->
+        </div>
+
+        <!-- Main result card -->
+        <div id="end-game-card" class="end-game-card bg-gray-800 p-8 md:p-12 rounded-2xl shadow-2xl text-center max-w-lg w-11/12 transform scale-80 opacity-0">
+            
+            <!-- Dynamic Title -->
+            <h2 id="result-title" class="text-6xl md:text-7xl font-black mb-4 text-white">
+                <!-- VICTORY / GAME OVER -->
+            </h2>
+            
+            <!-- Message and Icon -->
+            <div class="flex flex-col items-center justify-center mb-6">
+                <span id="result-icon" class="text-6xl mb-3"></span>
+                <p id="result-message" class="text-xl md:text-2xl font-semibold text-gray-300">
+                    <!-- Message -->
+                </p>
+            </div>
+
+            <!-- Statistics / Wealth Details -->
+            <div id="score-card" class="bg-gray-700 p-4 rounded-xl mb-8 border-t-4 border-primary">
+                <p class="text-sm font-medium text-gray-400 uppercase">Total Wealth (Cash + Assets)</p>
+                <p id="final-score" class="text-4xl font-extrabold text-white mt-1">0</p>
+                <p id="final-books" class="text-lg text-accent mt-2">Books written: 0</p>
+            </div>
+
+            <!-- Restart Button -->
+            <button onclick="resetGame(true, true)" 
+                    id="restart-button"
+                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow-lg transition duration-300 transform hover:scale-[1.02]">
+                RESTART / CHANGE MODE
+            </button>
+        </div>
+    </div>
+    
+    <!-- FOOTER WITH COPYRIGHT (FIXED POSITION) -->
+    <footer class="fixed bottom-0 left-0 w-full bg-gray-800 p-2 text-center text-xs text-gray-400 border-t border-gray-700 z-40">
+        Copyright (C) Alberto Gonzo 2025. All Rights Reserved.
+    </footer>
+
+
+    <script>
+        // Game Global Variables
+        const DAILY_EXPENSE = 500; 
+        const LOAN_AMOUNT = 20000; 
+        const BOOK_COST = 500;
+        const BOOK_REWARD = 75000; 
+        const BOOK_DAYS = 20; 
+        const MAX_BROKER_USES = 5; 
+        const DANGEROUS_LOAN_AMOUNT = 50000;
+        const DANGEROUS_REPAY_AMOUNT = 60000;
+        const DANGEROUS_LOAN_TERM = 10;
+        
+        // Initial configuration variable (Updated by settings)
+        let INITIAL_CASH_SETTING = 50000; 
+        let WIN_GOAL = 1000000; 
+        let GAME_MODE = 'story'; // 'story' (30 days) or 'endless' (1000 days)
+        let MAX_DAYS = 30; // Dynamic Day Limit
+        
+        // Broker Configurations
+        const BROKER_CONFIGS = {
+            1: { cost: 1000, successRate: 0.30, color: 'broker-low' },
+            3: { cost: 5000, successRate: 0.50, color: 'accent' },     
+            5: { cost: 15000, successRate: 0.70, color: 'broker-high' } 
+        };
+        
+        // Game State
+        let cash = INITIAL_CASH_SETTING; 
+        let portfolio = {}; 
+        let stocks; 
+        let gameDay = 1;
+        let booksCompleted = 0;
+        let bookProgress = 0;
+        let currentTransaction = {};
+        let isGameOver = false; 
+        let hasUsedBrokerToday = false; 
+        let brokerUsedCount = 0; 
+        let hasDangerousLoan = false;
+        let dangerousLoanDay = 0; 
+        let failedByDebt = false; 
+        
+        // End Game Modal UI Elements
+        const endGameModal = document.getElementById('end-game-modal');
+        const endGameCard = document.getElementById('end-game-card');
+        const resultTitle = document.getElementById('result-title');
+        const resultMessage = document.getElementById('result-message');
+        const resultIcon = document.getElementById('result-icon');
+        const scoreDisplay = document.getElementById('final-score');
+        const finalBooks = document.getElementById('final-books');
+        const confettiZone = document.getElementById('confetti-zone');
+        const scoreCard = document.getElementById('score-card');
+        const dangerousLoanContainer = document.getElementById('dangerousLoanContainer');
+        
+        // Stock Data Structure
+        const STOCK_DATA = [
+            { symbol: 'GGL', name: 'Logistic Giant', sector: 'Logistics and Geopolitics', basePrice: 150.00, volatility: 0.05, desc: 'Low Volatility. Stable company, grows slowly.' },
+            { symbol: 'APP', name: 'Pro Applications', sector: 'Technology', basePrice: 200.00, volatility: 0.08, desc: 'Medium Volatility. Growing technology, subject to scandals.' },
+            { symbol: 'ENE', name: 'Green Energy', sector: 'Renewable Energy', basePrice: 50.00, volatility: 0.10, desc: 'High Volatility. Highly dependent on environmental policies.' },
+            { symbol: 'MED', name: 'MedicalTech', sector: 'Healthcare Sector', basePrice: 100.00, volatility: 0.04, desc: 'Low Volatility. Defensive sector, few shocks.' },
+            { symbol: 'RET', name: 'Global Retail', sector: 'Retail and Consumption', basePrice: 25.00, volatility: 0.06, desc: 'Medium Volatility. Sensitive to consumer sentiment.' },
+            { symbol: 'SPA', name: 'Space Venture', sector: 'Aerospace and Innovation', basePrice: 400.00, volatility: 0.15, desc: 'Very High Volatility. Space pioneer, risky but high potential.' },
+            { symbol: 'ORO', name: 'Gold Reserve', sector: 'Precious Metals', basePrice: 120.00, volatility: 0.03, desc: 'Very Low Volatility. Safe haven asset, stable and immune to standard news.', isSafe: true }, 
+            { symbol: 'FOOD', name: 'Organic Foods', sector: 'Sustainable Agriculture', basePrice: 75.00, volatility: 0.07, desc: 'Medium Volatility. Strong growth, but competitive.' }
+        ];
+        
+        const NEWS_EFFECTS = [
+            { text: "Revolutionary new AI Chip for {symbol}. Stock hits all-time high!", symbol: 'APP', min: 1.25, max: 1.40, multiplier: 1.30, type: 'peak' },
+            { text: "Geopolitical agreement unlocks Asian market. {symbol} registers strong gains.", symbol: 'GGL', min: 1.15, max: 1.25, multiplier: 1.20, type: 'peak' },
+            { text: "Fusion Breakthrough in Energy. {symbol} reaches an all-time high.", symbol: 'ENE', min: 1.30, max: 1.50, multiplier: 1.40, type: 'peak' },
+            { text: "Successful launch of {symbol}'s Commercial Rocket. Investors fly high.", symbol: 'SPA', min: 1.20, max: 1.35, multiplier: 1.28, type: 'peak' },
+            
+            { text: "Mass scandal involves {symbol}. Stock CRASHES.", symbol: 'APP', min: 0.60, max: 0.75, multiplier: 0.70, type: 'crash' },
+            { text: "Environmental disaster caused by a {symbol} fleet. Heavy fines coming.", symbol: 'GGL', min: 0.70, max: 0.85, multiplier: 0.80, type: 'crash' },
+            { text: "Strict Drug Regulation. {symbol} earnings plummet.", symbol: 'MED', min: 0.65, max: 0.80, multiplier: 0.75, type: 'crash' },
+            { text: "International recall of all {symbol} products. Severe crisis of confidence.", symbol: 'FOOD', min: 0.75, max: 0.85, multiplier: 0.80, type: 'crash' },
+            
+            { text: "Quarterly Results Beat Expectations for {symbol}.", symbol: 'RET', min: 1.05, max: 1.15, multiplier: 1.10, type: 'positive' },
+            { text: "Gold price reflects global uncertainty. {symbol} slightly up.", symbol: 'ORO', min: 1.02, max: 1.05, multiplier: 1.03, type: 'positive' },
+            
+            { text: "Competition Increases in Medical Sector. {symbol} slightly down.", symbol: 'MED', min: 0.90, max: 0.95, multiplier: 0.93, type: 'negative' },
+            { text: "Global Real Estate market slows down. {symbol} suffers from decreased consumption.", symbol: 'RET', min: 0.92, max: 0.98, multiplier: 0.95, type: 'negative' }
+        ];
+
+        
+        // --- START SCREEN AND SETTINGS LOGIC ---
+
+        function toggleSettings(show = null) {
+            const modal = document.getElementById('settings-modal');
+            if (show === true || (show === null && modal.classList.contains('hidden'))) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+        
+        function applySettings() {
+            const cashSetting = document.querySelector('input[name="startingCash"]:checked')?.value;
+            if (cashSetting === 'easy') INITIAL_CASH_SETTING = 100000;
+            else if (cashSetting === 'normal') INITIAL_CASH_SETTING = 50000;
+            else if (cashSetting === 'hard') INITIAL_CASH_SETTING = 25000;
+
+            const goalSetting = document.querySelector('input[name="winningGoal"]:checked')?.value;
+            if (goalSetting === 'millionaire') WIN_GOAL = 1000000;
+            else if (goalSetting === 'highroller') WIN_GOAL = 5000000;
+
+
+            toggleSettings(false);
+        }
+        
+        /** Shows the mode selection screen, hiding the main splash. */
+        function showModeSelection() {
+            document.getElementById('splash-screen').classList.add('hidden');
+            document.getElementById('mode-selection-screen').classList.remove('hidden');
+        }
+        
+        /** Shows the splash screen (main menu), hiding the mode selection. */
+        function showSplashScreen() {
+            document.getElementById('mode-selection-screen').classList.add('hidden');
+            document.getElementById('splash-screen').classList.remove('hidden');
+        }
+
+        /** Starts the game with the selected mode. */
+        function selectGameMode(mode) {
+            GAME_MODE = mode;
+            MAX_DAYS = mode === 'story' ? 30 : 1000;
+            
+            document.getElementById('mode-selection-screen').classList.add('hidden');
+            document.getElementById('game-container').classList.remove('hidden');
+            
+            // Set up UI based on mode
+            const modeText = mode === 'story' 
+                ? 'Story Mode (30 Days)' 
+                : 'Endless Mode (1000 Days)';
+            document.getElementById('gameModeTitle').textContent = `${modeText} | Goal: ${formatCurrency(WIN_GOAL)}`;
+            
+            // Re-initialize game state with chosen mode and cash
+            cash = INITIAL_CASH_SETTING; 
+            resetGame(false); 
+        }
+
+        // --- UTILITY FUNCTIONS (Formatting, Log, etc.) ---
+        
+        /** Closes a specific modal. */
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+            if (modalId === 'transactionModal') {
+                document.getElementById('quantityInput').value = 1; 
+                document.getElementById('modalNote').classList.add('hidden');
+            }
+        }
+        
+        /** Formats a number as US dollar currency. */
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+            }).format(amount);
+        }
+
+        /** Logs a message to the game log. */
+        function log(message, type = 'info') {
+            const logElement = document.getElementById('gameLog');
+            const p = document.createElement('p');
+            let color = 'text-gray-300';
+            if (type === 'success') color = 'text-green-400';
+            if (type === 'error') color = 'text-red-400';
+            if (type === 'peak') color = 'text-green-500 font-bold'; 
+            if (type === 'crash') color = 'text-red-500 font-bold'; 
+            if (type === 'news') color = 'text-accent';
+            
+            p.className = `[${gameDay.toString().padStart(MAX_DAYS.toString().length, '0')}] ${color}`; 
+            p.innerHTML = message;
+            
+            logElement.prepend(p); 
+            
+            while (logElement.children.length > 50) {
+                logElement.removeChild(logElement.lastChild);
+            }
+        }
+
+        /** Returns a Tailwind class based on volatility */
+        function getVolatilityClass(volatility) {
+            if (volatility >= 0.12) return 'bg-red-900 text-red-300'; 
+            if (volatility >= 0.08) return 'bg-orange-800 text-orange-300'; 
+            if (volatility >= 0.05) return 'bg-yellow-700 text-yellow-300'; 
+            return 'bg-green-800 text-green-300'; 
+        }
+
+        /** Returns a text description of volatility */
+        function getVolatilityText(volatility) {
+            if (volatility >= 0.12) return 'Very High Risk/Potential';
+            if (volatility >= 0.08) return 'High Risk/Potential';
+            if (volatility >= 0.05) return 'Medium Stable';
+            return 'Low Stable';
+        }
+
+        // Calculates total owned quantity and sellable quantity for a stock
+        function getStockQuantities(symbol) {
+            const holdings = portfolio[symbol] || [];
+            let totalOwned = 0;
+            let totalSellable = 0;
+
+            for (const lot of holdings) {
+                totalOwned += lot.quantity;
+                if (lot.buyDay < gameDay) {
+                    totalSellable += lot.quantity;
+                }
+            }
+            return { totalOwned, totalSellable };
+        }
+
+        // --- Initialization and UI Update Functions ---
+
+        /** Initializes or resets the game state. */
+        function resetGame(closeModal = false, returnToModeSelection = false) {
+            // If requesting a mode change/restart, go back to selection screen
+            if (returnToModeSelection) {
+                document.getElementById('game-container').classList.add('hidden');
+                document.getElementById('splash-screen').classList.add('hidden');
+                document.getElementById('mode-selection-screen').classList.remove('hidden');
+                if (closeModal) {
+                    endGameModal.classList.add('opacity-0', 'pointer-events-none');
+                    endGameModal.classList.remove('opacity-100', 'end-screen-visible');
+                    stopConfetti(); 
+                }
+                return;
+            }
+            
+            // Reset state using current settings and mode
+            cash = INITIAL_CASH_SETTING; 
+            portfolio = {};
+            gameDay = 1;
+            booksCompleted = 0;
+            bookProgress = 0;
+            isGameOver = false;
+            hasUsedBrokerToday = false;
+            brokerUsedCount = 0; 
+            hasDangerousLoan = false;
+            dangerousLoanDay = 0; 
+            failedByDebt = false; 
+            
+            stocks = STOCK_DATA.map(s => ({
+                ...s,
+                currentPrice: s.basePrice,
+                prevPrice: s.basePrice 
+            }));
+            
+            if (closeModal) {
+                endGameModal.classList.add('opacity-0', 'pointer-events-none');
+                endGameModal.classList.remove('opacity-100', 'end-screen-visible');
+                stopConfetti(); 
+            }
+
+            document.getElementById('advanceDayBtn').disabled = false;
+            document.getElementById('writeBookBtn').disabled = false;
+            document.getElementById('gameLog').innerHTML = ''; 
+            document.getElementById('brokerAdvice').innerHTML = "You haven't requested a tip yet today.";
+            document.getElementById('brokerAdvice').classList.remove('border-broker-high', 'border-accent', 'border-broker-low');
+            document.getElementById('brokerAdvice').classList.add('border-broker-low');
+            brokerUsedCount = 0; // Reset broker uses
+            
+            // Display/Hide dangerous loan section based on mode
+            dangerousLoanContainer.classList.toggle('hidden', GAME_MODE === 'endless');
+
+            const modeText = GAME_MODE === 'story' 
+                ? `Limit: ${MAX_DAYS} Days (Dangerous Loans ON)` 
+                : `Limit: ${MAX_DAYS} Days (Dangerous Loans OFF)`;
+            
+            log("--- New Game Started ---", 'info');
+            log(`Mode: ${modeText}. Goal: ${formatCurrency(WIN_GOAL)}.`, 'info');
+            log(`Day ${gameDay} has started. Check the news and invest!`, 'info');
+            
+            updateUI();
+            updateStockList();
+            updateBrokerButtons();
+        }
+
+        /** Updates the summary panel (Cash, Portfolio, Day). */
+        function updateUI() {
+            const cashElement = document.getElementById('cashDisplay');
+            cashElement.textContent = formatCurrency(cash);
+            
+            if (cash < 0) {
+                cashElement.classList.add('text-red-400');
+                cashElement.classList.remove('text-white', 'text-green-400');
+            } else if (cash > INITIAL_CASH_SETTING * 4) { 
+                cashElement.classList.add('text-green-400');
+                cashElement.classList.remove('text-white', 'text-red-400');
+            } else {
+                cashElement.classList.remove('text-red-400', 'text-green-400');
+                cashElement.classList.add('text-white');
+            }
+            
+            let portfolioValue = 0;
+            for (const symbol in portfolio) {
+                for (const lot of portfolio[symbol]) {
+                    if (lot.quantity > 0) {
+                        const currentPrice = stocks.find(s => s.symbol === symbol)?.currentPrice || 0;
+                        portfolioValue += lot.quantity * currentPrice;
+                    }
+                }
+            }
+            document.getElementById('portfolioValueDisplay').textContent = formatCurrency(portfolioValue);
+            
+            document.getElementById('gameDayDisplay').textContent = `${gameDay} / ${MAX_DAYS}`;
+            document.getElementById('booksCompleted').textContent = booksCompleted;
+            const progressPercent = (bookProgress / BOOK_DAYS) * 100;
+            document.getElementById('bookProgressBar').style.width = `${progressPercent}%`;
+            document.getElementById('bookProgressText').textContent = `Book Progress: Day ${bookProgress} / ${BOOK_DAYS}`;
+
+            // Update safe loan status...
+            const loanBtn = document.getElementById('loanBtn');
+            const loanEligibilityText = document.getElementById('loanEligibilityText');
+
+            if (cash < 0) {
+                loanBtn.disabled = isGameOver ? true : false;
+                loanEligibilityText.classList.remove('text-red-400');
+                loanEligibilityText.classList.add('text-gray-400');
+                loanEligibilityText.textContent = "You must be in debt to request a loan (50% chance of success).";
+                loanBtn.classList.remove('bg-gray-500', 'hover:bg-gray-600');
+                loanBtn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+            } else {
+                loanBtn.disabled = true;
+                loanEligibilityText.classList.remove('text-gray-400');
+                loanEligibilityText.classList.add('text-red-400');
+                loanEligibilityText.textContent = "You must be in debt to request a loan (50% chance of success).";
+                loanBtn.classList.add('bg-gray-500', 'hover:bg-gray-600');
+                loanBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+            }
+            
+            // DANGEROUS LOAN SECTION UPDATE (Only in Story Mode)
+            if (GAME_MODE === 'story') {
+                const dangerousLoanBtn = document.getElementById('dangerousLoanBtn');
+                const dangerousRepayBtn = document.getElementById('dangerousRepayBtn');
+                const dangerousLoanStatus = document.getElementById('dangerousLoanStatus');
+                
+                if (hasDangerousLoan) {
+                    const deadlineDay = dangerousLoanDay + DANGEROUS_LOAN_TERM;
+                    const daysRemaining = deadlineDay - gameDay;
+                    
+                    dangerousLoanBtn.classList.add('hidden');
+                    dangerousRepayBtn.classList.remove('hidden');
+                    dangerousLoanBtn.disabled = true;
+
+                    dangerousLoanStatus.textContent = `ACTIVE DEBT: ${formatCurrency(DANGEROUS_REPAY_AMOUNT)} due. Deadline: Day ${deadlineDay} (${daysRemaining} days remaining).`;
+
+                    if (daysRemaining <= 3) {
+                        dangerousLoanStatus.classList.remove('text-gray-400', 'text-yellow-400');
+                        dangerousLoanStatus.classList.add('text-red-400', 'font-bold');
+                    } else if (daysRemaining <= 6) {
+                        dangerousLoanStatus.classList.remove('text-gray-400', 'text-red-400');
+                        dangerousLoanStatus.classList.add('text-yellow-400', 'font-bold');
+                    } else {
+                        dangerousLoanStatus.classList.remove('text-red-400', 'text-yellow-400');
+                        dangerousLoanStatus.classList.add('text-gray-400');
+                    }
+                    
+                    if (cash >= DANGEROUS_REPAY_AMOUNT) {
+                        dangerousRepayBtn.disabled = isGameOver ? true : false;
+                    } else {
+                        dangerousRepayBtn.disabled = true;
+                    }
+                } else {
+                    dangerousLoanBtn.classList.remove('hidden');
+                    dangerousRepayBtn.classList.add('hidden');
+                    dangerousLoanStatus.textContent = `No active loan.`;
+                    dangerousLoanStatus.classList.remove('text-red-400', 'text-yellow-400', 'font-bold');
+                    dangerousLoanStatus.classList.add('text-gray-400');
+                    dangerousLoanBtn.disabled = isGameOver;
+                }
+            }
+            
+            updateBrokerButtons();
+        }
+
+        /** Updates the stock list panel. */
+        function updateStockList() {
+            const stockList = document.getElementById('stockList');
+            stockList.innerHTML = ''; 
+
+            stocks.forEach(stock => {
+                const { totalOwned, totalSellable } = getStockQuantities(stock.symbol);
+                
+                let priceColor = 'text-gray-300';
+                if (stock.currentPrice > stock.prevPrice) {
+                    priceColor = 'text-green-400';
+                } else if (stock.currentPrice < stock.prevPrice) {
+                    priceColor = 'text-red-400';
+                }
+
+                const volatilityClass = getVolatilityClass(stock.volatility);
+                const volatilityText = getVolatilityText(stock.volatility);
+
+                const canSell = totalSellable > 0;
+                let sellButtonHtml = '';
+                
+                if (canSell) {
+                    sellButtonHtml = `<button onclick="openModal('${stock.symbol}', 'sell', 'stock')" class="py-2 px-4 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold" ${isGameOver ? 'disabled' : ''}>Sell</button>`;
+                } else if (totalOwned > 0) {
+                    sellButtonHtml = `
+                        <div class="tooltip">
+                            <button disabled class="py-2 px-4 rounded-lg bg-gray-600 text-gray-400 text-sm font-semibold cursor-not-allowed">Sell (Locked)</button>
+                            <span class="tooltiptext">Stocks purchased today are locked until the next day.</span>
+                        </div>
+                    `;
+                } else {
+                     sellButtonHtml = `<button disabled class="py-2 px-4 rounded-lg bg-gray-600 text-gray-400 text-sm font-semibold cursor-not-allowed">Sell</button>`;
+                }
+
+                const stockDiv = document.createElement('div');
+                stockDiv.className = 'stock-row p-3 rounded-xl flex flex-col md:flex-row justify-between items-center md:items-start';
+                stockDiv.innerHTML = `
+                    <div class="flex-1 mb-2 md:mb-0">
+                        <p class="text-xl font-bold">${stock.symbol} - ${stock.name}</p>
+                        <p class="text-sm text-gray-400">Owned: ${totalOwned} | Sellable: ${totalSellable} | Base Price: ${formatCurrency(stock.basePrice)}</p>
+                        <div class="mt-1 flex items-center">
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${volatilityClass}">
+                                ${volatilityText}
+                            </span>
+                            <span class="text-xs text-gray-400 ml-2 italic">${stock.desc}</span>
+                        </div>
+                    </div>
+                    <div class="text-center md:text-right w-full md:w-auto">
+                        <p class="text-sm text-gray-400">Current Price</p>
+                        <p class="text-2xl font-semibold ${priceColor}">${formatCurrency(stock.currentPrice)}</p>
+                    </div>
+                    <div class="flex space-x-2 mt-3 md:mt-0 md:ml-4">
+                        <button onclick="openModal('${stock.symbol}', 'buy', 'stock')" class="py-2 px-4 rounded-lg btn-primary text-sm font-semibold" ${isGameOver ? 'disabled' : ''}>Buy</button>
+                        ${sellButtonHtml}
+                    </div>
+                `;
+                stockList.appendChild(stockDiv);
+            });
+        }
+
+        // --- Stock Market Functions ---
+
+        /** Generates new news for stocks and fluctuates prices. */
+        function updatePrices() {
+            stocks.forEach(s => s.prevPrice = s.currentPrice);
+
+            let newsEffect = null;
+            if (Math.random() < 0.40) { 
+                newsEffect = NEWS_EFFECTS[Math.floor(Math.random() * NEWS_EFFECTS.length)];
+            }
+            
+            const newsTextElement = document.getElementById('currentNewsText');
+            newsTextElement.textContent = "No major news today. Stocks fluctuate randomly.";
+            newsTextElement.parentNode.classList.remove('border-red-500', 'border-green-500');
+            newsTextElement.parentNode.classList.add('border-accent');
+
+            stocks.forEach(stock => {
+                let multiplier = 1.0;
+                let finalNewsText = null;
+                let logType = 'info';
+
+                if (newsEffect && newsEffect.symbol === stock.symbol) {
+                    multiplier = Math.random() * (newsEffect.max - newsEffect.min) + newsEffect.min;
+                    finalNewsText = newsEffect.text.replace('{symbol}', stock.symbol);
+                    logType = newsEffect.type === 'peak' ? 'peak' : (newsEffect.type === 'crash' ? 'crash' : 'success');
+
+                } else {
+                    const volRange = stock.volatility * 2;
+                    multiplier = 1 + (Math.random() * volRange - stock.volatility);
+                }
+
+                let newPrice = stock.currentPrice * multiplier;
+                if (newPrice < 1.00) newPrice = 1.00; 
+
+                stock.currentPrice = newPrice;
+
+                if (finalNewsText) {
+                    newsTextElement.textContent = finalNewsText;
+                    newsTextElement.parentNode.classList.remove('border-accent');
+                    
+                    if (multiplier > 1.0) {
+                        newsTextElement.parentNode.classList.add('border-green-500');
+                    } else {
+                        newsTextElement.parentNode.classList.add('border-red-500');
+                    }
+                    log(`MARKET: ${finalNewsText}`, logType);
+                }
+            });
+        }
+
+        // --- Transaction Functions (Stocks Only) ---
+
+        /** Opens the Buy/Sell modal (Stock). */
+        function openModal(id, type, assetType) {
+            if (assetType !== 'stock') return;
+            
+            const asset = stocks.find(s => s.symbol === id);
+            if (!asset || isGameOver) return;
+            
+            const title = `${type === 'buy' ? 'Buy' : 'Sell'} ${asset.symbol} (Stock)`;
+            const price = asset.currentPrice;
+            
+            currentTransaction = { id, type, assetType, price, assetName: asset.name };
+            
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalStockPrice').textContent = `Price: ${formatCurrency(price)}`;
+            
+            const quantityInput = document.getElementById('quantityInput');
+            
+            quantityInput.disabled = false;
+            quantityInput.value = 1;
+            document.getElementById('modalNote').classList.add('hidden');
+            
+            if (type === 'sell') {
+                const { totalSellable } = getStockQuantities(id);
+                quantityInput.max = totalSellable;
+                quantityInput.placeholder = `Quantity (Max ${totalSellable})`; 
+            } else {
+                quantityInput.removeAttribute('max');
+                quantityInput.placeholder = `Quantity`; 
+            }
+
+            updateTotalCost();
+            document.getElementById('transactionModal').classList.remove('hidden');
+        }
+
+        /** Updates the total cost/revenue in the modal upon quantity change. */
+        function updateTotalCost() {
+            const quantityInput = document.getElementById('quantityInput');
+            const quantity = parseInt(quantityInput.value) || 0;
+
+            const price = currentTransaction.price || 0;
+            const total = quantity * price;
+
+            const totalCostElement = document.getElementById('modalTotalCost');
+            
+            if (currentTransaction.type === 'buy') {
+                totalCostElement.textContent = `Total Cost: ${formatCurrency(total)}`;
+            } else if (currentTransaction.type === 'sell') {
+                totalCostElement.textContent = `Total Revenue: ${formatCurrency(total)}`;
+            }
+        }
+
+        /** Confirms the buy or sell transaction (Stocks Only). */
+        function confirmTransaction() {
+            const id = currentTransaction.id;
+            const type = currentTransaction.type;
+            const price = currentTransaction.price;
+            const quantityInput = document.getElementById('quantityInput');
+            const quantity = parseInt(quantityInput.value) || 0;
+
+            const total = quantity * price;
+
+            if (quantity <= 0) {
+                log("Invalid quantity.", 'error');
+                return;
+            }
+
+            if (type === 'buy') {
+                if (total > cash) {
+                    log(`You don't have enough cash to buy ${currentTransaction.assetName} (Cost: ${formatCurrency(total)}).`, 'error');
+                    return;
+                }
+                
+                cash -= total;
+                
+                if (!portfolio[id]) {
+                    portfolio[id] = [];
+                }
+                portfolio[id].push({ quantity, buyPrice: price, buyDay: gameDay }); 
+                log(`You bought ${quantity} shares of ${id} at ${formatCurrency(price)}.`, 'success');
+
+            } else if (type === 'sell') {
+                cash += total;
+
+                const { totalSellable } = getStockQuantities(id);
+                if (quantity > totalSellable) {
+                    log(`You can only sell ${totalSellable} shares (those bought today are locked).`, 'error');
+                    cash -= total; // Refund the cash wrongly added
+                    return;
+                }
+
+                // Selling logic (Sell oldest lots first)
+                let remainingToSell = quantity;
+                const newPortfolioLots = [];
+
+                for (const lot of portfolio[id]) {
+                    if (lot.buyDay < gameDay && remainingToSell > 0) {
+                        if (lot.quantity <= remainingToSell) {
+                            remainingToSell -= lot.quantity;
+                        } else {
+                            lot.quantity -= remainingToSell;
+                            remainingToSell = 0;
+                            newPortfolioLots.push(lot);
+                        }
+                    } else {
+                        newPortfolioLots.push(lot); 
+                    }
+                }
+                
+                portfolio[id] = newPortfolioLots.filter(lot => lot.quantity > 0);
+                if (portfolio[id].length === 0) delete portfolio[id];
+                
+                log(`You sold ${quantity} shares of ${id} at ${formatCurrency(price)} for a revenue of ${formatCurrency(total)}.`, 'success');
+            }
+
+            closeModal('transactionModal');
+            updateUI();
+            updateStockList();
+        }
+
+        // --- Controls and Game Loop Functions ---
+
+        /** Advances the game state by one day. */
+        function advanceDay() {
+            if (isGameOver) return;
+
+            // 1. Living Expenses (From Day 2 onwards)
+            if (gameDay > 1) {
+                cash -= DAILY_EXPENSE;
+                log(`Daily living expenses: -${formatCurrency(DAILY_EXPENSE)}.`, 'info');
+            }
+            
+            // 2. Stock Price Update
+            updatePrices();
+            
+            // 3. Broker Reset
+            hasUsedBrokerToday = false; 
+            document.getElementById('brokerAdvice').innerHTML = "You haven't requested a tip yet today.";
+            document.getElementById('brokerAdvice').classList.remove('border-broker-high', 'border-accent', 'border-broker-low');
+            document.getElementById('brokerAdvice').classList.add('border-broker-low');
+            brokerUsedCount = 0; // Reset broker uses
+            
+            // 4. Check Dangerous Loan (Only in Story Mode)
+            if (GAME_MODE === 'story' && hasDangerousLoan) {
+                const deadlineDay = dangerousLoanDay + DANGEROUS_LOAN_TERM;
+                if (gameDay > deadlineDay) {
+                    log(`PENALTY: The debt with dangerous contacts has expired! The consequences were... lethal.`, 'crash');
+                    failedByDebt = true; 
+                    cash = 0; 
+                    portfolio = {};
+                    endGame();
+                    return;
+                } else if (gameDay === deadlineDay) {
+                    log(`WARNING: Today is the DEADLINE (Day ${deadlineDay}) for the dangerous loan. Repay immediately to avoid forced bankruptcy!`, 'error');
+                }
+            }
+            
+            // 5. Check victory before advancing the day
+            if (checkWinCondition()) {
+                endGame();
+                return;
+            }
+
+            // 6. Advance Day
+            gameDay++;
+            log(`Day ${gameDay} has started. Current balance: ${formatCurrency(cash)}.`, 'news');
+
+            // 7. Check Game Over (Day Limit)
+            if (gameDay > MAX_DAYS) {
+                endGame();
+            }
+
+            // 8. UI Update
+            updateUI();
+            updateStockList();
+        }
+
+        /** Checks if total wealth has reached the winning goal. */
+        function checkWinCondition() {
+            let portfolioValue = 0;
+            for (const symbol in portfolio) {
+                for (const lot of portfolio[symbol]) {
+                    if (lot.quantity > 0) {
+                        const currentPrice = stocks.find(s => s.symbol === symbol)?.currentPrice || 0;
+                        portfolioValue += lot.quantity * currentPrice;
+                    }
+                }
+            }
+            const totalWealth = cash + portfolioValue;
+            return totalWealth >= WIN_GOAL;
+        }
+
+
+        /** Calculates the final result and ends the game. */
+        function endGame() {
+            isGameOver = true;
+            document.getElementById('advanceDayBtn').disabled = true;
+            document.getElementById('writeBookBtn').disabled = true;
+
+            let portfolioValue = 0;
+            for (const symbol in portfolio) {
+                for (const lot of portfolio[symbol]) {
+                    if (lot.quantity > 0) {
+                        const currentPrice = stocks.find(s => s.symbol === symbol)?.currentPrice || 0;
+                        portfolioValue += lot.quantity * currentPrice;
+                    }
+                }
+            }
+            
+            const totalWealth = cash + portfolioValue;
+            
+            log(`--- GAME ENDED --- Final Total Wealth: ${formatCurrency(totalWealth)}. Books written: ${booksCompleted}.`, 'info');
+            
+            showEndGameScreen(totalWealth);
+
+            updateBrokerButtons();
+        }
+
+        // --- Book Writing Functions ---
+        function writeBook() {
+            if (isGameOver) return;
+            
+            if (bookProgress < BOOK_DAYS) {
+                if (cash < BOOK_COST) {
+                    log(`You cannot afford to write today (Cost: ${formatCurrency(BOOK_COST)}).`, 'error');
+                    return;
+                }
+
+                cash -= BOOK_COST;
+                bookProgress++;
+                log(`You worked on the book. Progress: Day ${bookProgress}/${BOOK_DAYS}. Cost: ${formatCurrency(BOOK_COST)}.`, 'info');
+                
+                if (bookProgress === BOOK_DAYS) {
+                    completeBook();
+                }
+            }
+            updateUI();
+        }
+
+        function completeBook() {
+            bookProgress = 0;
+            booksCompleted++;
+            let title, message, icon, bgColor;
+            
+            if (Math.random() < 0.50) {
+                // Success
+                cash += BOOK_REWARD;
+                title = 'BESTSELLER!';
+                message = `Your book was a success! You earned a total of ${formatCurrency(BOOK_REWARD)}.`;
+                icon = '✍️💰';
+                bgColor = 'bg-green-700';
+                log(`COMPLETED: Your book is a success! +${formatCurrency(BOOK_REWARD)}.`, 'success');
+            } else {
+                // Failure
+                title = 'FLOP!';
+                message = 'Your book did not sell well. No additional revenue unfortunately. Try again!';
+                icon = '😔📚';
+                bgColor = 'bg-red-700';
+                log(`COMPLETED: Your book is a flop. No earnings.`, 'error');
+            }
+            
+            const content = document.getElementById('bookResultContent');
+            content.className = `p-8 rounded-xl w-96 max-w-full shadow-2xl text-center modal-content-animated ${bgColor}`;
+            document.getElementById('bookResultTitle').textContent = title;
+            document.getElementById('bookResultText').textContent = message;
+            document.getElementById('bookResultIcon').textContent = icon;
+            document.getElementById('bookResultModal').classList.remove('hidden');
+        }
+
+        // --- Broker Functions ---
+        function updateBrokerButtons() {
+            const isBrokerLimitReached = brokerUsedCount >= MAX_BROKER_USES;
+            const canAfford1 = cash >= BROKER_CONFIGS[1].cost;
+            const canAfford3 = cash >= BROKER_CONFIGS[3].cost;
+            const canAfford5 = cash >= BROKER_CONFIGS[5].cost;
+
+            document.getElementById('brokerLimit').textContent = `Total Tips Remaining: ${MAX_BROKER_USES - brokerUsedCount}`;
+            document.getElementById('brokerLimit').classList.toggle('text-red-300', isBrokerLimitReached);
+            document.getElementById('brokerLimit').classList.toggle('text-green-300', !isBrokerLimitReached);
+
+            document.getElementById('brokerBtn1').disabled = isGameOver || hasUsedBrokerToday || isBrokerLimitReached || !canAfford1;
+            document.getElementById('brokerBtn3').disabled = isGameOver || hasUsedBrokerToday || isBrokerLimitReached || !canAfford3;
+            document.getElementById('brokerBtn5').disabled = isGameOver || hasUsedBrokerToday || isBrokerLimitReached || !canAfford5;
+        }
+
+        function hireBroker(stars) {
+            if (isGameOver || hasUsedBrokerToday || brokerUsedCount >= MAX_BROKER_USES) return;
+
+            const config = BROKER_CONFIGS[stars];
+            if (cash < config.cost) {
+                log(`You cannot afford the ${stars} star broker (Cost: ${formatCurrency(config.cost)}).`, 'error');
+                return;
+            }
+
+            cash -= config.cost;
+            brokerUsedCount++;
+            hasUsedBrokerToday = true;
+
+            let adviceText;
+            let targetStock;
+            
+            const volatileStocks = stocks.filter(s => !s.isSafe);
+            
+            if (Math.random() < config.successRate) {
+                const goodStocks = volatileStocks.filter(s => s.currentPrice / s.basePrice < 1.15); 
+                targetStock = goodStocks.length > 0 ? goodStocks[Math.floor(Math.random() * goodStocks.length)] : volatileStocks[Math.floor(Math.random() * volatileStocks.length)];
+                
+                adviceText = `EFFECTIVE TIP (★${stars}): Invest heavily in ${targetStock.symbol} (${targetStock.name}). My algorithm predicts a STRONG rise tomorrow.`;
+                document.getElementById('brokerAdvice').classList.remove('border-broker-low', 'border-accent');
+                document.getElementById('brokerAdvice').classList.add('border-broker-high');
+                
+                targetStock.currentPrice *= (1.10 + Math.random() * 0.15);
+                log(`BROKER: Effective tip for ${targetStock.symbol}. Future price simulated.`, 'success');
+
+            } else {
+                targetStock = volatileStocks[Math.floor(Math.random() * volatileStocks.length)];
+                
+                adviceText = `FAILED TIP (★${stars}): Sell ${targetStock.symbol} (${targetStock.name}) or invest! My algorithm is unclear, but suggests a MOVEMENT.`;
+                document.getElementById('brokerAdvice').classList.remove('border-broker-high', 'border-accent');
+                document.getElementById('brokerAdvice').classList.add('border-broker-low');
+                
+                targetStock.currentPrice *= (0.90 + Math.random() * 0.15);
+                log(`BROKER: Failed tip for ${targetStock.symbol}. Future price simulated.`, 'error');
+            }
+            
+            document.getElementById('brokerAdvice').innerHTML = adviceText;
+            
+            updateUI();
+            updateStockList();
+        }
+
+        // --- Loan Functions ---
+        function requestDangerousLoan() {
+            if (GAME_MODE === 'endless') {
+                log('DANGEROUS LOAN: Disabled in Endless Mode.', 'error');
+                return;
+            }
+            if (isGameOver || hasDangerousLoan) return;
+
+            cash += DANGEROUS_LOAN_AMOUNT;
+            hasDangerousLoan = true;
+            dangerousLoanDay = gameDay;
+            
+            log(`DANGEROUS LOAN: You received ${formatCurrency(DANGEROUS_LOAN_AMOUNT)}. You must repay ${formatCurrency(DANGEROUS_REPAY_AMOUNT)} by Day ${dangerousLoanDay + DANGEROUS_LOAN_TERM}.`, 'peak');
+            updateUI();
+        }
+
+        function repayDangerousLoan() {
+            if (isGameOver || !hasDangerousLoan) return;
+
+            if (cash < DANGEROUS_REPAY_AMOUNT) {
+                log(`You do not have the ${formatCurrency(DANGEROUS_REPAY_AMOUNT)} needed to repay the dangerous loan.`, 'error');
+                return;
+            }
+
+            cash -= DANGEROUS_REPAY_AMOUNT;
+            hasDangerousLoan = false;
+            dangerousLoanDay = 0;
+            
+            log(`REPAID: You repaid the dangerous loan of ${formatCurrency(DANGEROUS_REPAY_AMOUNT)}. You are safe... for now.`, 'success');
+            updateUI();
+        }
+
+        function requestLoan() {
+            if (isGameOver || cash >= 0) return; 
+
+            if (Math.random() < 0.50) {
+                cash += LOAN_AMOUNT;
+                log(`BANK: Loan of ${formatCurrency(LOAN_AMOUNT)} approved. Remember it has implied interest!`, 'success');
+            } else {
+                log("BANK: Loan denied. Your financial situation is too risky.", 'error');
+            }
+            updateUI();
+        }
+        
+        // --- End Game Screen Functions ---
+        function showEndGameScreen(totalWealth) {
+            scoreDisplay.textContent = formatCurrency(totalWealth);
+            finalBooks.textContent = `Books written: ${booksCompleted}`;
+            
+            endGameCard.classList.remove('death');
+            scoreCard.classList.remove('border-primary', 'border-green-600', 'border-blue-600', 'border-red-600', 'border-debt-death');
+
+            if (totalWealth >= WIN_GOAL) {
+                resultTitle.textContent = 'VICTORY!';
+                resultTitle.className = 'title-milionaire font-black mb-4';
+                resultMessage.textContent = `YOU ARE THE NEW MILLIONAIRE AUTHOR BROKER! Goal (${formatCurrency(WIN_GOAL)}) reached in ${gameDay} days!`;
+                resultIcon.innerHTML = '💰🏆';
+                scoreCard.classList.add('border-green-600');
+                startConfetti();
+                
+            } else if (failedByDebt) {
+                resultTitle.textContent = 'GAME OVER';
+                resultTitle.className = 'text-debt-death text-6xl md:text-7xl font-black mb-4';
+                resultMessage.textContent = 'THE DEBT EXPIRED. Your financial career has ended abruptly and permanently.';
+                resultIcon.innerHTML = '💀';
+                scoreCard.classList.add('border-debt-death');
+                endGameCard.classList.add('death'); 
+                stopConfetti();
+
+            } else if (gameDay > MAX_DAYS) {
+                resultTitle.textContent = 'GAME OVER';
+                resultTitle.className = 'text-red-600 text-6xl md:text-7xl font-black mb-4';
+                resultMessage.textContent = `Time ran out! You did not reach the ${formatCurrency(WIN_GOAL)} goal in ${MAX_DAYS} days. Final wealth: ${formatCurrency(totalWealth)}.`;
+                resultIcon.innerHTML = '📉😭';
+                scoreCard.classList.add('border-red-600');
+                stopConfetti(); 
+
+            } else if (totalWealth > INITIAL_CASH_SETTING * 2) {
+                resultTitle.textContent = 'SUCCESS!';
+                resultTitle.className = 'text-green-500 text-6xl md:text-7xl font-black mb-4';
+                resultMessage.textContent = 'You finished with great success! You more than doubled your capital.';
+                resultIcon.innerHTML = '📈👍';
+                scoreCard.classList.add('border-primary');
+                stopConfetti(); 
+
+            } else if (totalWealth >= INITIAL_CASH_SETTING) {
+                resultTitle.textContent = 'POSITIVE!';
+                resultTitle.className = 'text-blue-500 text-6xl md:text-7xl font-black mb-4';
+                resultMessage.textContent = 'You finished the challenge in the positive. Good job!';
+                resultIcon.innerHTML = '💼';
+                scoreCard.classList.add('border-blue-600');
+                stopConfetti(); 
+
+            } else {
+                resultTitle.textContent = 'GAME OVER';
+                resultTitle.className = 'text-red-600 text-6xl md:text-7xl font-black mb-4';
+                resultMessage.textContent = 'Unfortunately, you lost capital. Try again, you\'ll be luckier next time!';
+                resultIcon.innerHTML = '📉😭';
+                scoreCard.classList.add('border-red-600');
+                stopConfetti(); 
+            }
+
+            endGameModal.classList.remove('opacity-0', 'pointer-events-none');
+            endGameModal.classList.add('opacity-100', 'end-screen-visible');
+
+            document.getElementById('restart-button').focus();
+        }
+
+        // --- Confetti Functions ---
+        function createConfettiPiece() {
+            const confetto = document.createElement('div');
+            confetto.className = 'confetto';
+            const colorIndex = Math.floor(Math.random() * 3);
+            const colors = ['#fcd34d', '#059669', '#3b82f6']; 
+            confetto.style.backgroundColor = colors[colorIndex];
+            confetto.style.left = `${Math.random() * 100}vw`;
+            confetto.style.animationDuration = `${3 + Math.random() * 2}s`;
+            confetto.style.animationDelay = `-${Math.random() * 5}s`; 
+            confetto.style.opacity = Math.random() * 0.8 + 0.2;
+            confettiZone.appendChild(confetto);
+            return confetto;
+        }
+
+        let confettiInterval = null;
+
+        function startConfetti() {
+            stopConfetti(); 
+
+            for (let i = 0; i < 50; i++) {
+                createConfettiPiece();
+            }
+
+            confettiInterval = setInterval(() => {
+                createConfettiPiece();
+            }, 100); 
+        }
+
+        function stopConfetti() {
+            if (confettiInterval) {
+                clearInterval(confettiInterval);
+                confettiInterval = null;
+            }
+            confettiZone.innerHTML = '';
+        }
+        
+        // Initialize cash information on splash screen and apply initial settings
+        window.onload = applySettings;
+    </script>
+</body>
+</html>
